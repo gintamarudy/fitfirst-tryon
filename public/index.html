@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FitFirst — see it on you, size it right</title>
+<style>
+:root{--ink:#191423;--mut:#6b6478;--acc:#7c3aed;--acc2:#db2777;--bg:#faf8fc;--card:#fff;--line:#e7e1f0;--ok:#15803d;--warn:#b45309}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:28px 20px 8px;max-width:1080px;margin:auto}h1{margin:0;font-size:34px;letter-spacing:-.5px}
+h1 span{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mut);max-width:640px;line-height:1.5}.badge{display:inline-block;background:#ede9fe;color:var(--acc);border-radius:99px;padding:3px 10px;font-size:12px;font-weight:600}
+main{max-width:1080px;margin:auto;padding:16px 20px 60px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;cursor:pointer;transition:.15s}
+.card:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(124,58,237,.14)}.card.sel{outline:3px solid var(--acc)}
+.art{height:150px;display:flex;align-items:flex-end;padding:12px;color:#fff;font-weight:700;font-size:19px;text-shadow:0 1px 8px rgba(0,0,0,.35)}
+.meta{padding:12px 14px}.meta small{color:var(--mut)}.price{font-weight:800;margin-top:4px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-top:22px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:22px}@media(max-width:760px){.cols{grid-template-columns:1fr}}
+label{font-size:13px;font-weight:600;display:block;margin:12px 0 4px}input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;font-size:15px}
+button{background:linear-gradient(90deg,var(--acc),var(--acc2));color:#fff;border:0;border-radius:12px;padding:13px 20px;font-size:16px;font-weight:700;cursor:pointer;width:100%;margin-top:16px}
+button:disabled{opacity:.45;cursor:not-allowed}.ghost{background:#fff;color:var(--acc);border:2px solid var(--acc)}
+.result{border:2px dashed var(--line);border-radius:14px;min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px;color:var(--mut)}
+.result img{max-width:100%;border-radius:12px}.big{font-size:44px;font-weight:900;color:var(--ink)}
+.bar{height:10px;background:#eee;border-radius:99px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2))}
+.note{font-size:13px;color:var(--mut);line-height:1.5}.warn{color:var(--warn);font-weight:600}.ok{color:var(--ok);font-weight:600}
+h2{margin:4px 0 6px}.consent{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:13px;color:var(--mut)}
+.consent input{width:auto;margin-top:2px}footer{max-width:1080px;margin:auto;padding:0 20px 40px;color:var(--mut);font-size:13px;line-height:1.6}
+</style></head><body>
+<header><span class="badge">HackTheFashion Global'26 · Try-On Commerce</span>
+<h1>Fit<span>First</span></h1>
+<p class="sub">Online fashion is guesswork — and returns eat small sellers alive. FitFirst pairs a <b>Clothsy AI virtual try-on</b> with a <b>size-confidence engine</b> built for batik, kebaya and one-of-one thrift pieces, so shoppers buy once and keep it.</p>
+<p class="note" id="mode"></p></header>
+<main>
+<h2>1 · Pick a piece</h2><div class="grid" id="grid"></div>
+<div class="panel"><div class="cols">
+<section><h2>2 · Your fit</h2>
+<label>Height (cm)</label><input id="h" type="number" value="165" min="130" max="210">
+<label>Weight (kg)</label><input id="w" type="number" value="58" min="35" max="180">
+<label>Usual size</label><select id="usual"><option value="">Not sure</option><option>XS</option><option>S</option><option selected>M</option><option>L</option><option>XL</option><option>XXL</option></select>
+<label>Fit preference</label><select id="pref"><option value="slim">Slim</option><option value="regular" selected>Regular</option><option value="relaxed">Relaxed</option></select>
+<div id="fitOut" style="margin-top:16px"></div></section>
+<section><h2>3 · See it on you</h2>
+<label>Your photo (JPEG/PNG, max 4 MB, full-length works best)</label><input id="photo" type="file" accept="image/jpeg,image/png">
+<div class="consent"><input type="checkbox" id="consent"><span>I am an adult and I agree to my photo being processed by the Clothsy AI virtual try-on service. Uploaded photos are deleted automatically (image ids stop working after 24 hours). Try-on images are AI-generated.</span></div>
+<button id="go" disabled>Try it on with Clothsy AI</button>
+<div class="result" id="result" style="margin-top:16px">Your try-on appears here.<br><small>Pick a piece, add a photo, tick consent.</small></div>
+</section></div></div>
+<div class="panel"><h2>For sellers: what returns really cost</h2>
+<div class="cols"><section>
+<label>Orders / month</label><input id="rmOrders" type="number" value="300">
+<label>Return rate (%)</label><input id="rmRate" type="number" value="22">
+<label>Cost per return (Rp: shipping + handling + unsellable)</label><input id="rmCost" type="number" value="45000">
+<label>Return reduction with try-on + size confidence (%)</label><input id="rmLift" type="number" value="30">
+</section><section id="rmOut" style="align-self:center"></section></div>
+<p class="note">One-of-one thrift and made-to-order batik cannot be size-swapped — a wrong guess is a lost sale, not an exchange. That is exactly where seeing it on your own body, in your recommended size, pays.</p></div>
+</main>
+<footer>FitFirst · Built for HackTheFashion Global'26 · Virtual try-on by Clothsy AI (server-side API key, consent-gated, catalogue-only garment images). Demo mode is clearly labelled when no API key is configured.</footer>
+<script src="/fit.js"></script>
+<script>
+const $=id=>document.getElementById(id);let products=[],sel=null;
+const rp=n=>"Rp"+Math.round(n).toLocaleString("id-ID");
+fetch("/api/health").then(r=>r.json()).then(d=>{$("mode").innerHTML=d.mode==="demo"?"<b>Demo mode:</b> no Clothsy API key on this server yet — the full flow runs with a labelled placeholder result. Add <code>CLOTHSY_API_KEY</code> for real AI try-ons.":"<b>Live:</b> connected to the Clothsy AI try-on API."});
+fetch("/api/products").then(r=>r.json()).then(list=>{products=list;
+ $("grid").innerHTML=list.map(p=>`<article class="card" data-id="${p.id}"><div class="art" style="background:linear-gradient(135deg,hsl(${p.hue} 65% 45%),hsl(${(p.hue+50)%360} 70% 60%))">${p.title}</div><div class="meta"><small>${p.seller} · ${p.stockNote}</small><div class="price">${rp(p.priceIdr)}</div><small>Sizes ${p.sizes.join(" · ")}</small></div></article>`).join("");
+ document.querySelectorAll(".card").forEach(c=>c.onclick=()=>select(c.dataset.id));select(list[0].id);});
+function select(id){sel=products.find(p=>p.id===id);document.querySelectorAll(".card").forEach(c=>c.classList.toggle("sel",c.dataset.id===id));fit();gate();}
+function fit(){if(!sel)return;try{const r=FitEngine.recommend({heightCm:$("h").value,weightKg:$("w").value,usualSize:$("usual").value||null,fitPreference:$("pref").value,category:sel.category});
+ const avail=sel.sizes.includes(r.size);
+ $("fitOut").innerHTML=`<div class="big">${r.size}${r.alternative?` <small style="font-size:18px;color:var(--mut)">or ${r.alternative}</small>`:""}</div>
+ <div>Size confidence <b>${r.confidence}%</b> · return risk <b>${r.returnRisk}</b></div><div class="bar"><i style="width:${r.confidence}%"></i></div>
+ <p class="note">${r.note} Estimated chest ${r.estimatedChestCm} cm.</p>
+ ${avail?`<p class="ok">Size ${r.size} is available for this piece.</p>`:`<p class="warn">Size ${r.size} is not stocked here (${sel.sizes.join("/")}) — ${sel.stockNote}. Try-on still shows the look before you decide.</p>`}`;
+}catch(e){$("fitOut").innerHTML=`<p class="warn">${e.message}</p>`}}
+["h","w","usual","pref"].forEach(id=>$(id).addEventListener("input",fit));
+function gate(){$("go").disabled=!($("photo").files[0]&&$("consent").checked&&sel)}
+$("photo").addEventListener("change",gate);$("consent").addEventListener("change",gate);
+$("go").onclick=async()=>{const fd=new FormData();fd.append("photo",$("photo").files[0]);fd.append("productId",sel.id);
+ fd.append("consent","true");fd.append("requestId",crypto.randomUUID());
+ $("go").disabled=true;$("result").innerHTML="Uploading your photo and starting the Clothsy try-on…";
+ try{const r=await fetch("/tryon",{method:"POST",body:fd});const d=await r.json();
+  if(!r.ok)throw new Error(d.message||"Try-on failed to start");
+  poll(d.id);
+ }catch(e){$("result").innerHTML=`<span class="warn">${e.message}</span>`;$("go").disabled=false}};
+async function poll(id){for(let i=0;i<40;i++){await new Promise(s=>setTimeout(s,2500));
+ const r=await fetch("/tryon/"+encodeURIComponent(id));const d=await r.json();
+ if(d.status==="success"){$("result").innerHTML=(d.resultUrl?`<img src="${d.resultUrl}" alt="AI try-on result">`:"")+`<p><b>${sel.title}</b> — recommended size above.</p><p class="note">${d.message||"AI-generated try-on image by Clothsy AI."}</p><button class="ghost" onclick="location.reload()">Try another piece</button>`;return}
+ if(d.status==="failed"){$("result").innerHTML=`<span class="warn">${d.message||"Try-on failed — please use a clear photo of just you, facing the camera."}</span>`;$("go").disabled=false;return}
+ $("result").innerHTML=`Clothsy AI is dressing you… (${(i+1)*2.5}s)`}
+ $("result").innerHTML="Still working — check back in a moment.";$("go").disabled=false}
+function rm(){const r=FitEngine.returnsMath({ordersPerMonth:$("rmOrders").value,returnRatePct:$("rmRate").value,costPerReturnIdr:$("rmCost").value,returnReductionPct:$("rmLift").value});
+ $("rmOut").innerHTML=`<div class="big">${rp(r.savedPerYearIdr)}<small style="font-size:16px;color:var(--mut)"> / year saved</small></div>
+ <p class="note">${r.monthlyReturns} returns/month costing ${rp(r.monthlyCostIdr)}/month today.<br>FitFirst target saving: <b>${rp(r.savedPerMonthIdr)}/month</b>.</p>`}
+["rmOrders","rmRate","rmCost","rmLift"].forEach(id=>$(id).addEventListener("input",rm));rm();
+</script></body></html>
